@@ -1,0 +1,666 @@
+:root {
+  --primary-color: #7a0b0b; /* deep red */
+  --accent-color: #0a6b2e; /* evergreen */
+  --success-color: #198754;
+  --danger-color: #dc3545;
+  --info-color: #0dcaf0;
+}
+
+html, body {
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+}
+
+body {
+  /* Festive background image (local). Using `public/img/fondo.avif` */
+  background-image: url('/img/fondo.avif');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  min-height: 100vh;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #fff;
+  position: relative;
+}
+
+/* Dim overlay so content is readable on top of the image */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* Snow container (individual snowflake elements are injected via JS) */
+.snow-back, .snow-front {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* back layer sits behind content; front layer sits above most content */
+.snow-back { z-index: 40; }
+.snow-front { z-index: 160; }
+
+.snowflake {
+  position: absolute;
+  top: -10vh;
+  color: #fff;
+  will-change: transform, opacity;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.45);
+  pointer-events: none;
+  user-select: none;
+  display: block;
+  transform: translate3d(0,0,0);
+}
+
+
+@keyframes fall {
+  0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0.9; }
+  25% { transform: translateY(25vh) translateX(20px) rotate(90deg); }
+  50% { transform: translateY(60vh) translateX(-20px) rotate(180deg); }
+  75% { transform: translateY(85vh) translateX(12px) rotate(270deg); }
+  100% { transform: translateY(110vh) translateX(0) rotate(360deg); opacity: 0.95; }
+}
+
+/* removed separate sway animation - combined into fall to avoid transform conflicts */
+
+/* Responsive adjustments for very small screens */
+@media (max-width: 480px) {
+  .snowflake { font-size: 18px !important; }
+}
+
+.navbar {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.category-card {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s, box-shadow 0.3s;
+  margin-bottom: 2rem;
+}
+
+.category-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.category-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  color: var(--primary-color);
+  border-bottom: 3px solid var(--primary-color);
+  padding-bottom: 0.5rem;
+}
+
+.category-description {
+  color: #666;
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+.candidate-card {
+  background: #f8f9fa;
+  border: 2px solid #e9ecef;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.candidate-card:hover {
+  border-color: var(--primary-color);
+  background: #f0f6ff;
+  transform: scale(1.02);
+}
+
+.candidate-card.selected {
+  border-color: var(--success-color);
+  background: #f0fdf4;
+  box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.1);
+}
+
+.candidate-photo {
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  object-fit: cover;
+  margin-right: 1rem;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.candidate-info {
+  display: inline-block;
+  vertical-align: middle;
+  flex: 1;
+}
+
+.candidate-name {
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-bottom: 0.25rem;
+  color: #333;
+}
+
+.candidate-description {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.vote-checkbox {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+}
+
+.results-card {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-bottom: 2rem;
+}
+
+.results-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--primary-color);
+}
+
+.result-item {
+  margin-bottom: 1.5rem;
+}
+
+.result-candidate {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.result-photo {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 1rem;
+}
+
+.result-name {
+  font-weight: 600;
+  min-width: 150px;
+  color: #333;
+}
+
+.result-votes {
+  color: var(--primary-color);
+  font-weight: bold;
+  min-width: 60px;
+}
+
+.progress-bar-result {
+  background: linear-gradient(90deg, #ff7a18, #ff2d55);
+}
+
+/* Festive / Question card styles */
+.festive-nav {
+  background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  border-bottom: 4px solid rgba(255,255,255,0.05);
+}
+
+/* Header / Brand improvements */
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: center;
+}
+
+.brand-emoji {
+  font-size: 28px;
+  line-height: 1;
+  transform: translateY(-2px);
+}
+
+.brand-title {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.brand-subtitle {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.9);
+  margin-top: 0.1rem;
+  opacity: 0.95;
+}
+
+/* Slightly reduce navbar padding and add festive border */
+.festive-nav {
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+}
+
+.question-card {
+  max-width: 720px;
+  background: rgba(255,255,255,0.92);
+  color: #222;
+  padding: 1rem;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+  z-index: 100;
+  pointer-events: auto;
+  max-height: 60vh;
+  overflow: hidden;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Voting container - centers image and modal vertically on screen */
+.voting-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 2rem;
+  padding-top: 2rem;
+  padding-bottom: 5rem;
+  z-index: 90;
+  gap: 0.8rem;
+  overflow: hidden;
+}
+
+/* Image at the top */
+.modal-image {
+  margin-top: 20px;
+  width: 300px;
+  height: auto;
+  max-width: 70vw;
+  z-index: 110;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 18px rgba(0,0,0,0.35));
+  flex-shrink: 0;
+}
+
+/* Modal wrapper to center the question card */
+.voting-modal-wrapper {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: block;
+  z-index: 90; /* below question-card but above back snow */
+  padding: 0; /* no extra padding since card is centered fixed */
+  background: transparent;
+  position: relative; /* allow child absolute positioning */
+}
+
+/* Responsive adjustments */
+@media (max-width: 720px) {
+  .voting-container {
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    padding-top: 1rem;
+  }
+  
+  .modal-image {
+    width: 180px;
+  }
+  
+  .question-card {
+    max-height: 55vh;
+    padding: 0.8rem;
+  }
+}
+
+/* Reduce the top margin of the main container when modal present */
+.container.modal-offset {
+  margin-top: 0.5rem !important;
+}
+
+.option-item {
+  cursor: pointer;
+}
+
+/* Hide the native radio input (keeps functionality but removes the dot) */
+.option-item input[type="radio"] {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.option-item.selected {
+  border-left: 6px solid var(--accent-color);
+  background: linear-gradient(90deg, rgba(10,107,46,0.06), rgba(122,11,11,0.03));
+  box-shadow: 0 6px 18px rgba(10, 6, 6, 0.12);
+}
+
+.option-item.selected .candidate-name {
+  color: var(--accent-color);
+}
+
+.option-item.selected .candidate-photo {
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  transform: scale(1.03);
+}
+
+.option-item .candidate-photo {
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+}
+
+.no-candidates {
+  text-align: center;
+  padding: 2rem;
+  color: #666;
+  font-style: italic;
+}
+
+.result-stats {
+  font-size: 0.85rem;
+  color: #999;
+  margin-top: 0.5rem;
+}
+
+.admin-link {
+  display: inline-block;
+  margin-top: 1rem;
+}
+
+.btn {
+  border-radius: 6px;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* Navigation buttons */
+.button-group {
+  display: flex;
+  gap: 0.8rem;
+  width: 100%;
+}
+
+.btn-nav {
+  flex: 1;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  border: 2px solid #666666;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: transparent;
+  color: #5f5f5f;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+#prevBtn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.15);
+  transform: translateX(-3px);
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.25);
+}
+
+#nextBtn {
+  border-color: #c41e3a;
+  color: #c41e3a;
+}
+
+#nextBtn.enabled {
+  background: #c41e3a;
+  color: #fff;
+}
+
+#nextBtn:hover:not(:disabled) {
+  background: #c41e3a;
+  color: #fff;
+  transform: translateX(3px);
+  box-shadow: 0 4px 12px rgba(196, 30, 58, 0.4);
+}
+
+.btn-nav:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 720px) {
+  .button-group {
+    gap: 0.6rem;
+  }
+
+  .btn-nav {
+    padding: 0.5rem 0.6rem;
+    font-size: 0.8rem;
+  }
+}
+
+.spinner-border {
+  color: white;
+}
+
+#resultsSection {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 1050;
+}
+
+.no-candidates {
+  text-align: center;
+  padding: 2rem;
+  color: #999;
+  font-style: italic;
+}
+
+/* Celebration animations */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-20px) scale(1.1);
+  }
+}
+
+@keyframes confetti-fall {
+  to {
+    transform: translateY(100vh) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.celebration-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 9999;
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.celebration-content {
+  text-align: center;
+  background: linear-gradient(135deg, #7a0b0b, #c41e3a);
+  padding: 3rem 2rem;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(196, 30, 58, 0.4);
+  animation: slideDown 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 10000;
+  position: relative;
+}
+
+.celebration-emoji {
+  font-size: 4rem;
+  margin-bottom: 1rem;
+  display: inline-block;
+  animation: bounce 0.8s ease-in-out 0.3s infinite;
+}
+
+.celebration-title {
+  color: white;
+  font-size: 2.5rem;
+  font-weight: bold;
+  margin: 0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  animation: slideDown 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s backwards;
+}
+
+.celebration-message {
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 1.1rem;
+  margin-top: 0.8rem;
+  margin-bottom: 0;
+  animation: slideDown 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s backwards;
+}
+
+.confetti-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+.confetti {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+@media (max-width: 768px) {
+  .celebration-content {
+    padding: 2rem 1.5rem;
+  }
+
+  .celebration-title {
+    font-size: 1.8rem;
+  }
+
+  .celebration-emoji {
+    font-size: 3rem;
+  }
+
+  .celebration-message {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .candidate-card {
+    padding: 0.75rem;
+  }
+
+  .candidate-photo {
+    width: 60px;
+    height: 60px;
+    margin-right: 0.75rem;
+  }
+
+  .vote-checkbox {
+    right: 0.75rem;
+  }
+
+  .category-card {
+    padding: 1.5rem;
+  }
+}
+
+/* Footer */
+.page-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  padding: 0.8rem 1rem;
+  background: rgba(0, 0, 0, 0.3);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.85rem;
+  z-index: 50;
+  backdrop-filter: blur(4px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.page-footer p {
+  margin: 0;
+}
+
+.page-footer strong {
+  color: rgba(255, 255, 255, 0.95);
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .page-footer {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.75rem;
+  }
+}

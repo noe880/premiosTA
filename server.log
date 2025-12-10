@@ -1,0 +1,6 @@
+nohup: no se tendrá en cuenta la entrada
+[dotenv@17.2.3] injecting env (9) from .env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
+[dotenv@17.2.3] injecting env (0) from .env -- tip: 👥 sync secrets across teammates & machines: https://dotenvx.com/ops
+PremiosTA servidor ejecutándose en puerto 3000
+Visita http://localhost:3000 para votar
+Panel admin en http://localhost:3000/admin

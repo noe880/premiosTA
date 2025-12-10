@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PremiosTA - Panel de Administración</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div class="container-fluid mt-5">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="admin-menu">
+                    <button class="menu-btn active" data-section="categories">📁 Categorías</button>
+                    <button class="menu-btn" data-section="candidates">👤 Candidatos</button>
+                    <button class="menu-btn" data-section="results">📊 Resultados</button>
+                    <button class="menu-btn" data-section="security">🔒 Seguridad</button>
+                </div>
+            </div>
+
+            <div class="col-md-9">
+                <!-- Categorías Section -->
+                <div id="categories" class="section active">
+                    <h2>Gestionar Categorías</h2>
+                    <div class="card mb-4">
+                        <div class="card-header">Nueva Categoría</div>
+                        <div class="card-body">
+                            <form id="categoryForm">
+                                <div class="mb-3">
+                                    <label for="catName" class="form-label">Nombre</label>
+                                    <input type="text" class="form-control" id="catName" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="catDesc" class="form-label">Descripción (opcional)</label>
+                                    <textarea class="form-control" id="catDesc" rows="2"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Crear Categoría</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div id="categoriesList"></div>
+                </div>
+
+                <!-- Candidatos Section -->
+                <div id="candidates" class="section">
+                    <h2>Gestionar Candidatos</h2>
+                    <div class="card mb-4">
+                        <div class="card-header">Nuevo Candidato</div>
+                        <div class="card-body">
+                            <form id="candidateForm">
+                                <div class="mb-3">
+                                    <label for="candCategory" class="form-label">Categoría</label>
+                                    <select class="form-control" id="candCategory" required>
+                                        <option value="">Seleccionar categoría...</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="candName" class="form-label">Nombre</label>
+                                    <input type="text" class="form-control" id="candName" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="candDesc" class="form-label">Descripción (opcional)</label>
+                                    <textarea class="form-control" id="candDesc" rows="2"></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="candPhoto" class="form-label">URL de Foto (opcional)</label>
+                                    <input type="url" class="form-control" id="candPhoto">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="candOrder" class="form-label">Orden</label>
+                                    <input type="number" class="form-control" id="candOrder" value="0">
+                                </div>
+                                <button type="submit" class="btn btn-primary">Crear Candidato</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div id="candidatesList"></div>
+                </div>
+
+                <!-- Resultados Section -->
+                <div id="results" class="section">
+                    <h2>Resultados Completos</h2>
+                    <div id="resultsList"></div>
+                </div>
+
+                <!-- Seguridad Section -->
+                <div id="security" class="section">
+                    <h2>Seguridad y Monitoreo</h2>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header">Votos por IP</div>
+                        <div class="card-body">
+                            <div id="votesByIp" class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>IP</th>
+                                            <th>Total Votos</th>
+                                            <th>Categorías</th>
+                                            <th>Días Activos</th>
+                                            <th>Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="votesByIpTable"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header">IPs Bloqueadas</div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <input type="text" class="form-control" id="blockIpInput" placeholder="Ingresa IP para bloquear...">
+                            </div>
+                            <div class="mb-3">
+                                <input type="text" class="form-control" id="blockReason" placeholder="Razón del bloqueo (opcional)">
+                            </div>
+                            <button class="btn btn-danger" id="blockBtn">Bloquear IP</button>
+                            <div id="blockedIpsList" class="mt-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/admin.js"></script>
+</body>
+</html>
